@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard{% endblock %}
+
+{% block content %}
+<h3 class="mb-4"><i class="bi bi-speedometer2"></i> Welcome, {{ current_user.username }}</h3>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-sm-6"><div class="card stat-card"><div class="card-body">
+        <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-person-badge"></i></div>
+        <h5 class="mt-2 mb-0">{{ employee.employee_code if employee else "-" }}</h5><p class="text-muted mb-0">Employee ID</p>
+    </div></div></div>
+    <div class="col-md-3 col-sm-6"><div class="card stat-card"><div class="card-body">
+        <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-calendar-check"></i></div>
+        <h2 class="mt-2 mb-0">{{ attendance_summary.get("Present", 0) }}</h2><p class="text-muted mb-0">Present This Month</p>
+    </div></div></div>
+    <div class="col-md-3 col-sm-6"><div class="card stat-card"><div class="card-body">
+        <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-cash"></i></div>
+        <h5 class="mt-2 mb-0">Rs. {{ "%.2f"|format(latest_payroll.net_salary) if latest_payroll else "0.00" }}</h5><p class="text-muted mb-0">Latest Net Salary</p>
+    </div></div></div>
+    <div class="col-md-3 col-sm-6"><div class="card stat-card"><div class="card-body">
+        <div class="stat-icon bg-danger-subtle text-danger"><i class="bi bi-calendar-x"></i></div>
+        <h2 class="mt-2 mb-0">{{ recent_leaves|selectattr("status", "equalto", "Pending")|list|length }}</h2><p class="text-muted mb-0">Pending Leaves</p>
+    </div></div></div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+        <h5 class="mb-3">Leave Balance</h5>
+        {% for balance in leave_balances %}
+            <div class="d-flex justify-content-between border-bottom py-2"><span>{{ balance.leave_type }}</span><strong>{{ balance.remaining }}</strong></div>
+        {% else %}
+            <p class="text-muted mb-0">No leave balances configured.</p>
+        {% endfor %}
+    </div></div></div>
+    <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+        <h5 class="mb-3">Recent Leave Requests</h5>
+        {% for leave in recent_leaves %}
+            <div class="d-flex justify-content-between border-bottom py-2">
+                <span>{{ leave.leave_type }} · {{ leave.start_date }}</span>
+                <span class="badge text-bg-{{ 'warning' if leave.status == 'Pending' else 'success' if leave.status == 'Approved' else 'danger' }}">{{ leave.status }}</span>
+            </div>
+        {% else %}
+            <p class="text-muted mb-0">No leave history yet.</p>
+        {% endfor %}
+    </div></div></div>
+</div>
+{% endblock %}

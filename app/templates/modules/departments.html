@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Departments{% endblock %}
+
+{% block content %}
+<h3 class="mb-4"><i class="bi bi-diagram-3"></i> Departments</h3>
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <form class="card" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="card-body">
+                <h5>Add Department</h5>
+                <label class="form-label">Name</label><input class="form-control mb-2" name="name" required>
+                <label class="form-label">Code</label><input class="form-control mb-2" name="code" required>
+                <label class="form-label">Head</label><select class="form-select mb-2" name="head_id"><option value="">None</option>{% for employee in employees %}<option value="{{ employee.id }}">{{ employee.full_name }}</option>{% endfor %}</select>
+                <label class="form-label">Description</label><textarea class="form-control" name="description" rows="3"></textarea>
+            </div>
+            <div class="card-footer text-end"><button class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add</button></div>
+        </form>
+        <form class="card mt-3" method="post" action="{{ url_for('hr.department_assign') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="card-body">
+                <h5>Assign Employee</h5>
+                <select class="form-select mb-2" name="employee_id" required>{% for employee in employees %}<option value="{{ employee.id }}">{{ employee.full_name }}</option>{% endfor %}</select>
+                <select class="form-select" name="department_id"><option value="">Unassigned</option>{% for department in departments %}<option value="{{ department.id }}">{{ department.name }}</option>{% endfor %}</select>
+            </div>
+            <div class="card-footer text-end"><button class="btn btn-outline-primary"><i class="bi bi-check2"></i> Assign</button></div>
+        </form>
+    </div>
+    <div class="col-lg-8">
+        <div class="card"><div class="card-body table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th>Name</th><th>Head</th><th>Employees</th><th>Edit</th><th class="text-end">Delete</th></tr></thead>
+                <tbody>
+                {% for department in departments %}
+                    <tr>
+                        <td>
+                            <form id="edit-dept-{{ department.id }}" method="post" action="{{ url_for('hr.department_edit', department_id=department.id) }}"></form>
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" form="edit-dept-{{ department.id }}">
+                            <input class="form-control form-control-sm mb-1" name="name" value="{{ department.name }}" required form="edit-dept-{{ department.id }}">
+                            <input class="form-control form-control-sm" name="code" value="{{ department.code }}" required form="edit-dept-{{ department.id }}">
+                        </td>
+                        <td><select class="form-select form-select-sm" name="head_id" form="edit-dept-{{ department.id }}"><option value="">None</option>{% for employee in employees %}<option value="{{ employee.id }}" {{ 'selected' if department.head_id == employee.id else '' }}>{{ employee.full_name }}</option>{% endfor %}</select></td>
+                        <td>{{ department.employees|length }}</td>
+                        <td><input class="form-control form-control-sm mb-1" name="description" value="{{ department.description or '' }}" form="edit-dept-{{ department.id }}"><button class="btn btn-sm btn-outline-primary" form="edit-dept-{{ department.id }}"><i class="bi bi-save"></i></button></td>
+                        <td class="text-end">
+                            <form method="post" action="{{ url_for('hr.department_delete', department_id=department.id) }}" onsubmit="return confirm('Delete this department?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button class="btn btn-sm btn-outline-danger" {{ 'disabled' if department.employees else '' }}><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="text-center text-muted">No departments yet.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div></div>
+    </div>
+</div>
+{% endblock %}

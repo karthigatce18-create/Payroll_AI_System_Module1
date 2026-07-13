@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+
+{% block content %}
+<h3 class="mb-4"><i class="bi bi-file-earmark-bar-graph"></i> Reports</h3>
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card stat-card"><div class="card-body"><h3>Rs. {{ payroll_total }}</h3><p class="text-muted mb-0">Payroll Total</p></div></div></div>
+    <div class="col-md-4"><div class="card stat-card"><div class="card-body"><h3>{{ department_count }}</h3><p class="text-muted mb-0">Departments</p></div></div></div>
+    <div class="col-md-4"><div class="card stat-card"><div class="card-body"><h3>{{ attendance_count }}</h3><p class="text-muted mb-0">Attendance Records</p></div></div></div>
+</div>
+<div class="row g-3">
+    {% for report_type, label, icon in [("employee", "Employee Report", "people"), ("attendance", "Attendance Report", "calendar-check"), ("leave", "Leave Report", "calendar-x"), ("payroll", "Payroll Report", "cash-coin"), ("department", "Department Report", "diagram-3")] %}
+    <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h5><i class="bi bi-{{ icon }}"></i> {{ label }}</h5>
+        <div class="d-flex gap-2 mt-3">
+            <a class="btn btn-outline-primary" href="{{ url_for('hr.report_export', report_type=report_type, fmt='csv') }}"><i class="bi bi-filetype-csv"></i> CSV</a>
+            <a class="btn btn-outline-danger" href="{{ url_for('hr.report_export', report_type=report_type, fmt='pdf') }}"><i class="bi bi-filetype-pdf"></i> PDF</a>
+        </div>
+    </div></div></div>
+    {% endfor %}
+</div>
+{% endblock %}
